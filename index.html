@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>São Paulo mosquito nowcast</title>
+<meta name="description" content="A first look at the daily activity of Aedes mosquitoes in São Paulo, from the weather and two smart traps that ran in four Brazilian cities in 2021-2023.">
+<link rel="stylesheet" href="assets/portal.css">
+</head>
+<body>
+<main>
+  <h1 data-i18n="city.title"></h1>
+  <p class="lede" data-i18n="city.lede"></p>
+  <p class="status" id="status"></p>
+  <!-- The page in three parts (John, 18 December 2026): nowcast (today), forecast (the hours, days and months ahead),
+       hindcast (this season and the one before, estimated afterwards with the newest models). A part without content
+       is hidden. -->
+  <section class="part" id="part-nowcast" hidden>
+    <h2 class="part-title" data-i18n="part.nowcast.title"></h2>
+    <p class="part-sub" data-i18n="part.nowcast.sub"></p>
+    <section id="today-block" hidden>
+      <h3 class="section-title" id="today-title"></h3>
+      <div class="tiles" id="tiles" aria-live="polite"></div>
+    </section>
+  </section>
+  <section class="part" id="part-forecast" hidden>
+    <h2 class="part-title" data-i18n="part.forecast.title"></h2>
+    <p class="part-sub" data-i18n="part.forecast.sub"></p>
+    <section class="chart-block" id="hourly-block" hidden>
+      <h3 class="section-title" data-i18n="hourly.title"></h3>
+      <p class="peak-line" id="hourly-peak" hidden></p>
+      <p class="sub" id="hourly-sub"></p>
+      <div class="chart" id="chart-hourly"></div>
+      <p class="note" id="hourly-days"></p>
+    </section>
+    <section class="chart-block" id="week-block" hidden>
+      <h3 class="section-title" data-i18n="week.title"></h3>
+      <p class="sub" id="week-sub"></p>
+      <div class="chart" id="chart-week"></div>
+      <div class="table-wrap"><table class="week-table" id="week-table"></table></div>
+    </section>
+    <section class="chart-block" id="outlook" hidden>
+      <h3 class="section-title" data-i18n="outlook.section.title"></h3>
+      <p class="sub" data-i18n="outlook.lede"></p>
+      <p class="callout" data-i18n-html="outlook.experimental_html"></p>
+      <p class="status" id="outlook-status"></p>
+      <h4 class="chart-title" id="outlook-chart-title"></h4>
+      <p class="sub" data-i18n="outlook.chart.sub"></p>
+      <div class="legend-inline" id="outlook-legend"></div>
+      <div class="chart" id="chart-outlook"></div>
+      <p class="note" data-i18n="outlook.level_note"></p>
+    </section>
+  </section>
+  <section class="part" id="part-hindcast" hidden>
+    <h2 class="part-title" data-i18n="part.hindcast.title"></h2>
+    <p class="part-sub" data-i18n="part.hindcast.sub"></p>
+    <!-- this season: its newest hindcast and the days issued after it (or, until there is one, the days as issued) -->
+    <section class="season" id="season-cur" hidden>
+      <h3 class="section-title" id="cur-title"></h3>
+      <!-- a chart block for each measure of the region (assets/region.js), written by city.js -->
+      <template id="cur-blocks"></template>
+    </section>
+    <!-- the season before, from its hindcast -->
+    <section class="season" id="season-prev" hidden>
+      <h3 class="section-title" id="prev-title"></h3>
+      <template id="prev-blocks"></template>
+    </section>
+  </section>
+  <section class="prose">
+    <h2 data-i18n="read.title"></h2>
+    <!-- a paragraph for each measure of the region, written by city.js -->
+    <template id="read-measures"></template>
+    <p data-i18n-html="read.season_html"></p>
+    <p id="read-level" hidden></p>
+    <p data-i18n-html="read.hourly_html"></p>
+    <h3 data-i18n="outlook.read.title"></h3>
+    <p data-i18n-html="outlook.read.how_html"></p>
+    <p data-i18n-html="outlook.read.season_html"></p>
+    <p data-i18n-html="read.more_html"></p>
+  </section>
+</main>
+<noscript><p style="max-width:40rem;margin:2rem auto">This site draws its charts and maps with JavaScript.</p></noscript>
+<script src="assets/vendor/d3.min.js"></script>
+<script src="assets/vendor/plot.umd.min.js"></script>
+<script src="assets/region.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/i18n.region.js"></script>
+<script src="assets/portal.js"></script>
+<script src="assets/outlook.js"></script>
+<script src="assets/city.js"></script>
+</body>
+</html>

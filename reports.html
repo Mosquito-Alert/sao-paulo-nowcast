@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mosquito Alert reports · São Paulo mosquito nowcast</title>
+<meta name="description" content="A first look at the daily activity of Aedes mosquitoes in São Paulo, from the weather and two smart traps that ran in four Brazilian cities in 2021-2023.">
+<link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/portal.css">
+<link rel="stylesheet" href="assets/regions.css">
+</head>
+<body>
+<main>
+  <h1 data-i18n="reports.title"></h1>
+  <p class="lede" data-i18n-html="reports.lede_html"></p>
+  <p class="callout coming" data-i18n-html="reports.coming_html"></p>
+  <p class="status" id="status"></p>
+  <div class="controls">
+    <div class="control" id="cells-day-control" hidden>
+      <label for="cells-day" data-i18n="w.day"></label>
+      <input type="range" id="cells-day" min="0" max="0" step="1" value="0">
+      <span class="day-label" id="cells-day-label" aria-live="polite"></span>
+    </div>
+    <label class="control" id="years-control" hidden><span data-i18n="w.reports_years"></span><select id="years"></select></label>
+  </div>
+  <div class="map tall" id="map"></div>
+  <p class="sub place-hint" id="cells-hint" data-i18n="cells.hint" hidden></p>
+  <section class="chart-block" id="cell" hidden>
+    <h2 id="cell-title"></h2>
+    <p class="sub" id="cell-sub"></p>
+    <div class="legend-inline" id="cell-legend"></div>
+    <div class="chart" id="cell-chart"></div>
+  </section>
+  <section class="chart-block">
+    <h2 id="chart-title"></h2>
+    <p class="sub" id="chart-sub"></p>
+    <div class="legend-inline" id="chart-legend"></div>
+    <div class="chart" id="chart"></div>
+  </section>
+  <p class="note" id="cells-note" hidden></p>
+  <p class="note" id="note"></p>
+</main>
+<noscript><p style="max-width:40rem;margin:2rem auto">This site draws its charts and maps with JavaScript.</p></noscript>
+<script src="assets/vendor/d3.min.js"></script>
+<script src="assets/vendor/plot.umd.min.js"></script>
+<script src="assets/vendor/leaflet/leaflet.js"></script>
+<script src="assets/region.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/i18n.region.js"></script>
+<script src="assets/portal.js"></script>
+<script src="assets/regions.js"></script>
+<script src="assets/reports.js"></script>
+</body>
+</html>

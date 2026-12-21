@@ -1,0 +1,33 @@
+/* The pages of the regions other than Barcelona (regions/pages: the municipalities, the 100 m map, the Mosquito Alert
+   reports), over portal.css. */
+.basemap-grey { filter: grayscale(1); }
+.callout p { margin: 0.3rem 0; }
+.coming { border-left-color: var(--orange); }
+.legend-keys { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.8rem; color: var(--ink-2); margin-top: 0.3rem; }
+.legend-keys .swatch { display: inline-block; width: 14px; height: 11px; vertical-align: -1px; margin-right: 0.35rem;
+  border: 1px solid #b5b5b5; }
+.legend-keys .swatch.none { background: #e9e9e9; }
+.legend-keys .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px;
+  margin-right: 0.35rem; border: 1px solid #ffffff; box-shadow: 0 0 0 1px #8c8c8c; }
+.map-legend .legend-keys { margin: 0.2rem 0 0; }
+.place-panel { margin-top: 0.4rem; }
+.place-panel .value { font-size: 1.5rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+td .bar { display: inline-block; vertical-align: middle; }
+tr[data-m] { cursor: pointer; }
+tr[data-m]:hover td { background: var(--surface-2); }
+.out-list { font-size: 0.9rem; color: var(--ink-2); max-width: 60rem; }
+.control.check { flex-direction: row; align-items: center; gap: 0.4rem; }
+#table td:nth-child(3), #table td:nth-child(5) { white-space: nowrap; }
+/* the robustness checks: information, closed until asked for */
+details.info { max-width: 52rem; margin: 1.2rem 0; border-left: 3px solid var(--rule); padding: 0.2rem 0 0.2rem 0.8rem; font-size: 0.95rem; }
+details.info summary { cursor: pointer; font-weight: 600; }
+details.info p { margin: 0.5rem 0; }
+/* The reports map with the weather cells (reports.js): the reports' pane lets the clicks through to the cells where it
+   draws nothing; the legend's key of a day held at the edge of the fit is the cells' dashed outline. */
+.with-cells .leaflet-overlay-pane > svg { pointer-events: none; }
+.held-key { display: inline-block; width: 14px; height: 10px; border: 1.2px dashed #666666; margin-right: 0.3rem; vertical-align: -1px; }
+/* the municipalities page with daily series: the day, the measure, the municipality and the year on one row of a wide
+   screen (the day's label wraps under the slider; long names show whole in the open list) */
+#day-control { max-width: 25rem; }
+#day-control input[type="range"] { width: min(25rem, 80vw); }
+.controls #muni { max-width: 17rem; }
