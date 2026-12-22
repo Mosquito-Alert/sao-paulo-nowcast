@@ -25,14 +25,17 @@
   // Only latest.json, the series and the season (where the region has a season's rule) are needed. Without the provisional days the charts end with the last
   // day of the series; without the hourly forecast its two sections stay hidden; so does the outlook without its
   // files. Without this year's hindcast its season is drawn from the days as issued; without last year's, it is hidden.
+  // The check against a smart trap (a region with check_trap) is hidden without its files.
   const optional = (path) => P.csv(path).catch(() => []);
   Promise.all([P.json("data/latest.json"), P.csv("data/series_citywide.csv"),
                seasonMeasure ? P.csv("data/season.csv") : Promise.resolve([]),
                optional("data/provisional_citywide.csv"), optional("data/hourly_citywide.csv"),
                optional("data/hindcast_citywide.csv"), optional("data/hindcast_season.csv"),
                P.json("data/outlook.json").catch(() => null), optional("data/outlook_citywide.csv"),
-               optional("data/outlook_typical_year.csv")])
-    .then(([latest, city, season, provCity, hourly, hindCity, hindSeason, outInfo, outRows, outTypical]) => {
+               optional("data/outlook_typical_year.csv"),
+               R.check_trap ? P.json("data/check_trap.json").catch(() => null) : Promise.resolve(null),
+               R.check_trap ? optional("data/check_trap.csv") : Promise.resolve([])])
+    .then(([latest, city, season, provCity, hourly, hindCity, hindSeason, outInfo, outRows, outTypical, checkInfo, checkRows]) => {
       P.status($("status"), latest);
       const years = latest.years;
       const cur = years[years.length - 1], prev = cur - 1;
@@ -190,6 +193,53 @@
         for (const [prefix, y, d, p] of seasons) drawSeason(prefix, y, d, p, yMax);
       }
 
+      // The check against a smart trap that is not in the model (data/check_trap.csv and .json,
+      // scripts/regions/check_trap.R): the weeks of the newest year in which the trap worked, its catch each week
+      // (grey bars) and the expected catch at its weather cell times its own level (the catch's line), with the
+      // level, how closely the two rank alike, and why every day between its first and last record counts.
+      function drawCheck() {
+        const sec = $("check-trap");
+        const years = checkInfo && checkInfo.years ? Object.keys(checkInfo.years).map(Number).sort((a, b) => a - b) : [];
+        const y = years.length ? years[years.length - 1] : null;
+        const rows = y == null ? [] : checkRows.filter((r) => r.year === y && r.week && r.caught != null && r.expected != null)
+          .map((r) => ({ week: r.week, end: new Date(+r.week + 7 * 864e5), mid: new Date(+r.week + 3.5 * 864e5),
+                         caught: r.caught, expected: r.expected }));
+        sec.hidden = rows.length < 4;
+        if (sec.hidden) return;
+        const info = checkInfo.years[String(y)];
+        const name = (checkInfo.name && (checkInfo.name[P.lang] || checkInfo.name.en)) || "";
+        $("check-title").textContent = t("check.title", { name, year: y });
+        $("check-sub").textContent = t("check.sub", { year: y });
+        const color = P.COLOR.catch;
+        $("check-legend").innerHTML =
+          `<span class="key"><span class="band" style="background:#c8c8c8"></span>${t("check.legend.caught")}</span>` +
+          `<span class="key"><span class="line" style="border-color:${color}"></span>${t("check.legend.expected")}</span>`;
+        const el = $("chart-check");
+        const width = Math.max(300, Math.floor(el.clientWidth || 640));
+        const tip = (d) => t("check.tip", { date: P.fmtDayShort(d.week), caught: P.fmtNum(d.caught, 0),
+                                            expected: P.fmtNum(d.expected, d.expected >= 10 ? 0 : 1) });
+        const chart = Plot.plot({
+          width, height: 240, marginLeft: 46, marginRight: 14, marginTop: 16, marginBottom: 28,
+          style: { fontFamily: "inherit", fontSize: "12px", color: P.INK2, overflow: "visible" },
+          x: { type: "utc", label: null, ticks: d3.utcMonth.every(width < 560 ? 2 : 1), tickFormat: P.fmtMonth },
+          y: { label: null, grid: true, nice: true, zero: true, tickFormat: (x) => P.fmtNum(x, 0) },
+          marks: [
+            Plot.rectY(rows, { x1: (d) => new Date(+d.week + 0.5 * 864e5), x2: (d) => new Date(+d.end - 0.5 * 864e5), y: "caught",
+                               fill: "#c8c8c8", rx: 2 }),
+            Plot.ruleY([0], { stroke: "#cccccc" }),
+            Plot.lineY(rows, { x: "mid", y: "expected", stroke: color, strokeWidth: 2, curve: "monotone-x" }),
+            Plot.ruleX(rows, Plot.pointerX({ x: "mid", stroke: P.INK2, strokeOpacity: 0.4 })),
+            Plot.dot(rows, Plot.pointerX({ x: "mid", y: "expected", r: 4, fill: color, stroke: "white", strokeWidth: 1.5 })),
+            Plot.tip(rows, Plot.pointerX({ x: "mid", y: "expected", title: tip, fontSize: 12, lineHeight: 1.3 })),
+          ],
+        });
+        el.replaceChildren(chart);
+        const fmt2 = (x) => P.fmtNum(x, 1);
+        $("check-note").textContent = t("check.note", {
+          level: fmt2(checkInfo.level), lo: fmt2(checkInfo.level_q025), hi: fmt2(checkInfo.level_q975), weeks: info.weeks,
+          rho: info.rho == null ? "–" : P.fmtNum(info.rho, 2), date: P.fmtDay(checkInfo.asof) });
+      }
+
       const dayLabel = (d) => {
         const date = P.fmtDayWeek(d);
         if (P.isToday(d)) return t("hourly.label.today", { date });
@@ -280,7 +330,7 @@
         const any = (ids) => ids.some((id) => !$(id).hidden);
         $("part-nowcast").hidden = !any(["today-block"]);
         $("part-forecast").hidden = !any(["hourly-block", "week-block", "outlook"]);
-        $("part-hindcast").hidden = !any(["season-cur", "season-prev"]);
+        $("part-hindcast").hidden = !any(["season-cur", "season-prev", "check-trap"]);
       }
 
       // The parts are shown before their charts are drawn, so that the charts take the width of the page.
@@ -292,6 +342,7 @@
       const shownRows = (y) => { const d = hindcast(y) || issued(y); return d ? d.rows : []; };
       const drawOutlook = P.outlook(outInfo, outRows, outTypical, [prev, cur].flatMap(shownRows));
       drawSeasons();
+      drawCheck();
       levelNote();
       parts();
       // the outlook's old page sends the reader to #outlook
@@ -300,6 +351,7 @@
         drawHourly(); drawWeek();
         if (drawOutlook) drawOutlook();
         drawSeasons();
+        drawCheck();
         parts();
       });
     })

@@ -66,6 +66,16 @@
       <h3 class="section-title" id="prev-title"></h3>
       <template id="prev-blocks"></template>
     </section>
+    <!-- a smart trap the estimates are checked against (a region's settings check_trap: Girona's and Catalonia's, the
+         trap of the Marimurtra botanical garden in Blanes): its catch each week beside the expected catch at its
+         weather cell times its own level, drawn by city.js from data/check_trap.csv; hidden without it -->
+    <section class="season" id="check-trap" hidden>
+      <h3 class="section-title" id="check-title"></h3>
+      <p class="sub" id="check-sub"></p>
+      <div class="legend-inline" id="check-legend"></div>
+      <div class="chart" id="chart-check"></div>
+      <p class="note" id="check-note"></p>
+    </section>
   </section>
   <section class="prose">
     <h2 data-i18n="read.title"></h2>

@@ -33,6 +33,7 @@
                         ["data/provisional_cells.csv", "file.provisional_cells"], ["data/geo/cells.geojson", "file.geo_cells_era5"]] : [],
                 latest.hourly ? [["data/hourly_citywide.csv", "file.hourly_citywide"]] : [])
         .concat(R.season_measure ? [["data/season.csv", "file.season"]] : [])
+        .concat(R.check_trap ? [["data/check_trap.csv", "file.check_trap"], ["data/check_trap.json", "file.check_trap_info"]] : [])
         .concat(cells ? years.map((y) => [`data/cells_400m_${y}.csv`, "file.cells"]) : [])
         .concat(barris ? [["data/geo/barris.geojson", "file.geo_barris"]] : [], cells ? [["data/geo/cells_400m.geojson", "file.geo_cells"]] : [],
                 [["data/runs.csv", "file.runs"], [issueDir + "run_record.json", "file.archive"]])

@@ -204,7 +204,10 @@
       const byKey = new Map(all.map((r) => [key(r.cell, r.date), r]));
       const rowsByCell = d3.group(rows, (r) => r.cell), provByCell = d3.group(prov, (r) => r.cell);
       const regionByDay = new Map(city.concat(provCity).map((r) => [+r.date, r]));
-      const props = new Map(geo.features.map((f) => [f.properties.cell, f.properties]));
+      // a cell's properties: those of its own square (a square that ERA5-Land counts as sea carries the cell whose values
+      // it shows, with sea true: R/region_cells.R)
+      const props = new Map();
+      geo.features.forEach((f) => { if (!props.has(f.properties.cell) || !f.properties.sea) props.set(f.properties.cell, f.properties); });
       // one colour scale for the whole year, as Barcelona's neighbourhoods: a colour means the same on every day
       const top = P.niceTop(all.map((r) => r[m + "_mean"]));
       const color = P.colorFn(m, top);
@@ -238,7 +241,9 @@
       };
       const tipHtml = (p) => {
         const x = at(p.cell), ref = regionByDay.get(+days[di]);
-        let h = `<strong>${placeOf(p)}</strong><br>${dayText(days[di])}`;
+        let h = `<strong>${placeOf(p)}</strong>`;
+        if (p.sea === true) h += "<br>" + t("cells.tip.sea");
+        h += `<br>${dayText(days[di])}`;
         if (!x) return h + "<br>" + t("cells.tip.none");
         h += "<br>" + t("cells.tip.value_html", { value: fv(x[m + "_mean"]), lo: fv(x[m + "_q05"]), hi: fv(x[m + "_q95"]) });
         const ratio = ref && ref[m + "_mean"] > 0 ? x[m + "_mean"] / ref[m + "_mean"] : null;
