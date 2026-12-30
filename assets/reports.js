@@ -3,8 +3,8 @@
    a line that estimates for places will come once there are enough reports. Two kinds of file: the reports of the
    region's species identified by the experts or the AI, at about 100 m (Attica), coloured by species; and every report
    of the participation page, at about 10 m (Jamaica; the file's JSON lists its types), coloured by type: adult
-   mosquitoes, bites and breeding sites, with the adults' identifications. The year shown is kept in the address
-   (#years=2026). */
+   mosquitoes, bites and breeding sites, with the adults' identifications. The year of the reports shown is kept in the
+   address (#years=2026), as the year of the weather cells' days (#year=2026), where they have more than one. */
 (function () {
   "use strict";
   const P = window.Portal, t = P.t;
@@ -182,19 +182,30 @@
       return P.json("data/cells.json").then((ci) => {
         const years = [].concat(ci.years || []);
         if (!years.length) return null;
-        const year = d3.max(years);
+        // the reader's year (a menu, where there are more than one), else the newest
+        const newest = d3.max(years);
+        const asked = +P.getState().year;
+        const year = years.includes(asked) ? asked : newest;
         return Promise.all([P.json("data/geo/cells.geojson"), P.csv(`data/series_cells_${year}.csv`),
                             P.csv("data/provisional_cells.csv").catch(() => []),
                             P.csv("data/series_citywide.csv").catch(() => []),
                             P.csv("data/provisional_citywide.csv").catch(() => [])])
-          .then(([geo, rows, prov, city, provCity]) => ({ ci, year, geo, rows, prov, city, provCity }));
+          .then(([geo, rows, prov, city, provCity]) => ({ ci, years: years.slice().sort(d3.ascending), year, geo, rows, prov, city, provCity }));
       });
     }
 
-    function drawCells({ ci, year, geo, rows, prov, city, provCity }) {
+    function drawCells({ ci, years: cellYears, year, geo, rows, prov, city, provCity }) {
       const m = ci.measure || "smart_trap_catch";
       const inYear = (r) => r.date.getUTCFullYear() === year;
-      prov = prov.filter(inYear); city = city.filter(inYear); provCity = provCity.filter(inYear);
+      // the provisional days of the year; with the newest year, also those past its 31 December: in the first days of
+      // January the new year has none of its own
+      const provOf = (r) => inYear(r) || (year === cellYears[cellYears.length - 1] && r.date.getUTCFullYear() > year);
+      prov = prov.filter(provOf); city = city.filter(inYear); provCity = provCity.filter(provOf);
+      // the year menu; the other menu, of the reports' years, is then named after the reports
+      if (cellYears.length > 1 && $("year-control")) {
+        P.yearMenu(cellYears, year, { day: null });
+        $("years-label").textContent = t("w.reports");
+      }
       // the slider runs over the year's days and the provisional days (from the morning's weather forecast)
       const provDays = new Set(prov.map((r) => +r.date));
       const all = rows.concat(prov);

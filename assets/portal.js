@@ -94,7 +94,10 @@
                                                                     maximumFractionDigits: digits }).format(x);
   P.fmtValue = (measure) => (measure === "presence" ? (x) => P.fmtPct(x) : P.fmtCatch);
   // The top of a colour scale, as round as it is: 40%, 8.5.
-  P.fmtTop = (measure, x) => (measure === "presence" ? P.fmtPct(x, 0) : P.fmtNum(x, Number.isInteger(x) ? 0 : 1));
+  P.fmtTop = (measure, x) => (measure === "presence" ? P.fmtPct(x, 0) : P.fmtRound(x));
+  // A round number (an axis's, a colour scale's) with the decimals it needs, at most four: 3, 1.5, 0.35, 0.02. In
+  // winter the values are so small that with one decimal the numbers of an axis would repeat.
+  P.fmtRound = (x) => P.fmtNum(x, [0, 1, 2, 3].find((k) => Math.abs(Math.round(x * 10 ** k) - x * 10 ** k) < 1e-6) ?? 4);
 
   // ---- data: the CSV files keep codes as text, days as dates, TRUE/FALSE as booleans, the rest as numbers ----
   const TEXT_COLS = new Set(["barri", "grid_ID", "district", "run", "started", "outcome", "note", "basis", "name", "muni", "cell"]);
@@ -102,7 +105,8 @@
     const o = {};
     for (const k in r) {
       const v = r[k];
-      if (TEXT_COLS.has(k)) o[k] = v;
+      // "started" is text in runs.csv (the time of the run), TRUE or FALSE in the season's files
+      if (TEXT_COLS.has(k) && !(k === "started" && (v === "TRUE" || v === "FALSE"))) o[k] = v;
       else if (v === "" || v === "NA") o[k] = null;
       else if (/^\d{4}-\d{2}-\d{2}$/.test(v)) o[k] = P.day(v);
       else if (v === "TRUE" || v === "FALSE") o[k] = v === "TRUE";
@@ -261,7 +265,7 @@
   };
   P.plotColor = (measure, top, label) => ({
     type: "linear", domain: P.rampDomain(top), range: P.RAMP[measure], interpolate: "rgb", clamp: true, label,
-    tickFormat: measure === "presence" ? (x) => P.fmtPct(x, 0) : (x) => P.fmtNum(x, x >= 10 || Number.isInteger(x) ? 0 : 1),
+    tickFormat: measure === "presence" ? (x) => P.fmtPct(x, 0) : (x) => (x >= 10 ? P.fmtNum(x, 0) : P.fmtRound(x)),
   });
   P.legend = (measure, top, label, width = 260) =>
     Plot.legend({ color: P.plotColor(measure, top, label), width, ticks: 5, style: { fontFamily: "inherit", fontSize: "11px" } });
@@ -319,7 +323,7 @@
            ...(monthly ? { ticks: d3.utcMonth.every(width < 560 ? 2 : 1), tickFormat: P.fmtMonth }
                                                   : { ticks: 6, tickFormat: P.fmtDayShort }) },
       y: { label: null, grid: true, nice: true, zero: true, ...(o.yMax > 0 ? { domain: [0, o.yMax] } : {}),
-           tickFormat: o.measure === "presence" ? (x) => P.fmtPct(x, 0) : (x) => P.fmtNum(x, Number.isInteger(x) ? 0 : 1) },
+           tickFormat: o.measure === "presence" ? (x) => P.fmtPct(x, 0) : P.fmtRound },
       marks,
     });
     el.replaceChildren(chart);

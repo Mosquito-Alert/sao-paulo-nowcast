@@ -159,7 +159,9 @@
         sec.hidden = !d;
         if (!d) return;
         const s = d.season;
+        // before the season begins: no marks, and no threshold, which the text under the title explains with them
         const marks = s ? { start: s.started ? s.start : null, end: s.ended ? s.end : null } : null;
+        const threshold = s && s.started ? s.threshold : null;
         const provSub = prov.length ? " " + t("chart.sub.provisional") : "";
         // the calendar year; for a region whose series begins this year (no season before it to compare with), from
         // the month of its first day
@@ -173,7 +175,7 @@
           $(`${prefix}-${m}-sub`).textContent = t("chart.sub") + provSub + (own && s && s.started ? " " + t("chart.sub.season") : "");
           P.seriesChart($(`${prefix}-chart-${m}`), {
             rows: P.pick(d.rows, m), prov: P.pick(prov, m), measure: m, xDomain, yMax: yMax[m],
-            season: own ? marks && { ...marks, threshold: s.threshold } : marks, tip: (r) => P.tipText(m, r),
+            season: own ? marks && { ...marks, threshold } : marks, tip: (r) => P.tipText(m, r),
           });
         }
         $(prefix + "-note").textContent = seasonNote(y, d);

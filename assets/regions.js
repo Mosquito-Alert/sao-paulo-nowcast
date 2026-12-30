@@ -16,6 +16,16 @@
   // The part of each municipality its value is taken over: its built-up areas or all of it.
   P.partCols = (part) => (part === "all" ? ["index_all_mean", "index_all_q05", "index_all_q95"] : ["index_mean", "index_q05", "index_q95"]);
 
+  // The year menu (#year-control, #year), as Barcelona's: the years given, oldest first, the chosen one selected; a
+  // change reloads the page with the year in the address and the choices in `reset` cleared.
+  P.yearMenu = (years, year, reset) => {
+    if (years.length < 2) return;
+    const sel = document.getElementById("year");
+    sel.innerHTML = years.map((y) => `<option value="${y}"${y === year ? " selected" : ""}>${y}</option>`).join("");
+    sel.addEventListener("change", () => { P.setState({ year: sel.value, ...(reset || {}) }); location.reload(); });
+    document.getElementById("year-control").hidden = false;
+  };
+
   // ---- a municipality's panel: its value with its 90% interval and its rank, its reports, how the tiger mosquito is
   // recorded there; and where it stands among the others (a strip of every municipality's value) ----
   // The panel's HTML. o: part ("built" or "all"), rank (Map muni -> rank), n (municipalities with a value), year.
