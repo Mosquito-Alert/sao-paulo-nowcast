@@ -11,7 +11,7 @@ description of each file and of how the estimates are made. The site is a previe
 pages and wording may change.
 
 The estimates adapt the smart-trap model of the article *Nowcasting, Hindcasting, and Forecasting Urban Vector
-Mosquitoes for Public Health Decision-Making* (Palmer et al., submitted), developed for Barcelona, to two traps that
+Mosquitoes for Public Health Decision-Making* (Palmer et al., [preprint](https://doi.org/10.64898/2026.12.19.775505)), developed for Barcelona, to two traps that
 each ran a few months in four Brazilian cities, fitted again every morning and run with the ERA5-Land weather record
 of São Paulo.
 
@@ -26,7 +26,7 @@ libraries in `assets/vendor/` keep their own licences (the files beside them): d
 ## How to cite
 
 Palmer JRB, Eritja R, Sanpera-Calbet I, Montalvo T, Encarnação J, Michaelakis A, Molina I, Bartumeus F.
-Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making. Submitted.
+Nowcasting, Hindcasting, and Forecasting Urban Vector Mosquitoes for Public Health Decision-Making. Preprint, bioRxiv: [doi:10.64898/2026.12.19.775505](https://doi.org/10.64898/2026.12.19.775505).
 Code: [doi:10.5281/zenodo.24609858](https://doi.org/10.5281/zenodo.24609858).
 
 ## Funding
